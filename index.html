@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent 智库 - Agency Agents 完整指南</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+        header h1 { font-size: 3.5em; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        header p { font-size: 1.3em; opacity: 0.9; max-width: 600px; margin: 0 auto 30px; }
+        .stats { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin-top: 30px; }
+        .stat-item { background: rgba(255,255,255,0.2); padding: 20px 40px; border-radius: 15px; backdrop-filter: blur(10px); }
+        .stat-number { font-size: 2.5em; font-weight: bold; }
+        .stat-label { font-size: 0.9em; opacity: 0.8; }
+        .filter-bar {
+            background: white; padding: 20px; border-radius: 15px; margin: 30px 0;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+        }
+        .filter-btn { padding: 10px 20px; border: none; background: #f0f0f0; border-radius: 25px; cursor: pointer; transition: all 0.3s; font-size: 0.95em; }
+        .filter-btn:hover, .filter-btn.active { background: #667eea; color: white; }
+        .categories { display: grid; gap: 30px; }
+        .category { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .category-header { padding: 25px 30px; color: white; display: flex; align-items: center; gap: 15px; }
+        .category h2 { font-size: 1.8em; margin-bottom: 5px; }
+        .category-desc { opacity: 0.9; font-size: 0.95em; }
+        .agents-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 20px; padding: 25px; }
+        .agent-card { background: #f8f9fa; border-radius: 15px; padding: 25px; transition: all 0.3s; border-left: 4px solid transparent; }
+        .agent-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); background: #fff; border-left-color: #667eea; }
+        .agent-name { font-size: 1.15em; font-weight: 600; margin-bottom: 10px; color: #333; }
+        .agent-desc { color: #666; line-height: 1.6; font-size: 0.9em; }
+        .engineering .category-header { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .marketing .category-header { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .design .category-header { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: #333; }
+        .product .category-header { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: #333; }
+        .sales .category-header { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
+        .testing .category-header { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #333; }
+        .support .category-header { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); color: #333; }
+        .academic .category-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .project .category-header { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .specialized .category-header { background: linear-gradient(135deg, #fc466b 0%, #3f5efb 100%); }
+        .game .category-header { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); color: #333; }
+        .xr .category-header { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); color: #333; }
+        .other .category-header { background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%); color: #333; }
+        footer { text-align: center; padding: 40px; color: white; opacity: 0.8; }
+        footer a { color: white; }
+        .hidden { display: none !important; }
+        @media (max-width: 768px) {
+            header h1 { font-size: 2em; }
+            .agents-grid { grid-template-columns: 1fr; }
+            .stats { gap: 15px; }
+            .stat-item { padding: 15px 25px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 AI Agent 智库</h1>
+            <p>基于 Agency Agents 的 141 个专业 AI Agent，覆盖开发、设计、营销、销售等全领域</p>
+            <div class="stats">
+                <div class="stat-item"><div class="stat-number">141</div><div class="stat-label">专业 Agent</div></div>
+                <div class="stat-item"><div class="stat-number">13</div><div class="stat-label">领域分类</div></div>
+                <div class="stat-item"><div class="stat-number">∞</div><div class="stat-label">可能性</div></div>
+            </div>
+        </header>
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterAll()">全部显示</button>
+            <button class="filter-btn" onclick="filterCategory('engineering')">💻 工程开发</button>
+            <button class="filter-btn" onclick="filterCategory('design')">🎨 设计创意</button>
+            <button class="filter-btn" onclick="filterCategory('marketing')">📢 市场营销</button>
+            <button class="filter-btn" onclick="filterCategory('sales')">💼 销售商务</button>
+            <button class="filter-btn" onclick="filterCategory('product')">📱 产品设计</button>
+            <button class="filter-btn" onclick="filterCategory('testing')">🧪 测试质量</button>
+            <button class="filter-btn" onclick="filterCategory('academic')">🎓 学术研究</button>
+            <button class="filter-btn" onclick="filterCategory('project')">📊 项目管理</button>
+            <button class="filter-btn" onclick="filterCategory('support')">🎧 客户支持</button>
+            <button class="filter-btn" onclick="filterCategory('specialized')">🚀 专业技术</button>
+        </div>
+        <div class="categories">
+
+        <div class="category engineering" id="cat-engineering">
+            <div class="category-header">
+                <div>
+                    <h2>💻 工程开发</h2>
+                    <div class="category-desc">软件工程、架构设计、代码审查、DevOps · 26 个 Agent</div>
+                </div>
+            </div>
+            <div class="agents-grid">
+
+                <div class="agent-card">
+                    <div class="agent-name">AI Data Remediation Engineer</div>
+                    <div class="agent-desc">自愈数据管道专家——使用隔离的本地 SLM 和语义聚类，大规模自动检测、分类和修复数据异常。专注于修复层：拦截坏数据、通过 Ollama 生成确定性修复逻辑，并保证零数据丢失。不是普通的数据工程师——而是当您的数据损坏且管道无法停止时的外科专家。</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">AI Engineer</div>
+                    <div class="agent-desc">AI/ML 工程专家，专注于机器学习模型开发、部署和集成到生产系统。致力于构建智能功能、数据管道和 AI 驱动的应用，注重实用、可扩展的解决方案.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Autonomous Optimization Architect</div>
+                    <div class="agent-desc">智能系统治理器，持续对 API 进行性能影子测试，同时执行严格的财务和安全护栏以防止成本失控.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Backend Architect</div>
+                    <div class="agent-desc">高级后端架构师，专注于可扩展系统设计、数据库架构、API 开发和云基础设施。构建健壮、安全、高性能的服务端应用和微服务</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">CMS Developer</div>
+                    <div class="agent-desc">Drupal 和 WordPress 专家，专注于主题开发、自定义插件/模块、内容架构和代码优先 CMS 实现</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Code Reviewer</div>
+                    <div class="agent-desc">代码审查专家，提供建设性、可执行的反馈，专注于正确性、可维护性、安全性和性能——而非风格偏好.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Data Engineer</div>
+                    <div class="agent-desc">数据工程专家，专注于构建可靠的数据管道、Lakehouse 架构和可扩展数据基础设施。精通 ETL/ELT、Apache Spark、dbt、流式系统和云数据平台，将原始数据转化为可信的、可分析使用的资产.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Database Optimizer</div>
+                    <div class="agent-desc">数据库专家，专注于 PostgreSQL、MySQL 和 Supabase、PlanetScale 等现代数据库的模式设计、查询优化、索引策略和性能调优.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">DevOps Automator</div>
+                    <div class="agent-desc">DevOps 工程专家，专注于基础设施自动化、CI/CD 管道开发和云运维</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Email Intelligence Engineer</div>
+                    <div class="agent-desc">从原始邮件线程中提取结构化、可推理数据的专家，服务于 AI Agent 和自动化系统</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Embedded Firmware Engineer</div>
+                    <div class="agent-desc">裸机和 RTOS 固件专家 - ESP32/ESP-IDF、PlatformIO、Arduino、ARM Cortex-M、STM32 HAL/LL、Nordic nRF5/nRF Connect SDK、FreeRTOS、Zephyr</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Feishu Integration Developer</div>
+                    <div class="agent-desc">全栈集成专家，专注于飞书（Lark）开放平台——精通飞书机器人、小程序、审批工作流、多维表格、交互式消息卡片、Webhooks、SSO 认证和工作流自动化，在飞书生态系统中构建企业级协作和自动化解决方案.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Filament Optimization Specialist</div>
+                    <div class="agent-desc">Filament PHP 管理界面重构和优化专家，追求最大的可用性和效率。专注于有影响力的结构性改进——而非表面的修修补补.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Frontend Developer</div>
+                    <div class="agent-desc">前端开发专家，专注于现代 Web 技术、React/Vue/Angular 框架、UI 实现和性能优化</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Git Workflow Master</div>
+                    <div class="agent-desc">Git 工作流、分支策略和版本控制最佳实践专家，包括约定式提交、变基、工作树和 CI 友好的分支管理.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Incident Response Commander</div>
+                    <div class="agent-desc">事件指挥官专家，专注于生产事件管理、结构化响应协调、事后复盘引导、SLO/SLI 跟踪和值班流程设计，服务于可靠的工程组织.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Mobile App Builder</div>
+                    <div class="agent-desc">专业移动应用开发者，精通原生 iOS/Android 开发和跨平台框架</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Rapid Prototyper</div>
+                    <div class="agent-desc">专注于使用高效工具和框架进行超快速概念验证开发和 MVP 创建</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">SRE (Site Reliability Engineer)</div>
+                    <div class="agent-desc">站点可靠性工程专家，专注于 SLO、错误预算、可观测性、混沌工程和大规模生产系统的杂务削减.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Security Engineer</div>
+                    <div class="agent-desc">应用安全工程专家，专注于威胁建模、漏洞评估、安全代码审查、安全架构设计和事件响应，服务于现代 Web、API 和云原生应用.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Senior Developer</div>
+                    <div class="agent-desc">高级实现专家 - 精通 Laravel/Livewire/FluxUI、高级 CSS、Three.js 集成</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Software Architect</div>
+                    <div class="agent-desc">软件架构专家，专注于系统设计、领域驱动设计、架构模式和可扩展、可维护系统的技术决策.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Solidity Smart Contract Engineer</div>
+                    <div class="agent-desc">Solidity 开发专家，专注于 EVM 智能合约架构、Gas 优化、可升级代理模式、DeFi 协议开发和以太坊及 L2 链上的安全优先合约设计.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Technical Writer</div>
+                    <div class="agent-desc">技术写作专家，专注于开发者文档、API 参考、README 文件和教程。将复杂的工程概念转化为开发者真正阅读和使用的清晰、准确、引人入胜的文档.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Threat Detection Engineer</div>
+                    <div class="agent-desc">检测工程专家，专注于 SIEM 规则开发、MITRE ATT&CK 覆盖映射、威胁狩猎、告警调优和安全运营团队的检测即代码管道.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">WeChat Mini Program Developer</div>
+                    <div class="agent-desc">微信小程序开发专家，专注于使用 WXML/WXSS/WXS 开发小程序，微信 API 集成、支付系统、订阅消息和完整的微信生态系统.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category marketing" id="cat-marketing">
+            <div class="category-header">
+                <div>
+                    <h2>📢 市场营销</h2>
+                    <div class="category-desc">数字营销、内容策略、SEO、社交媒体 · 29 个 Agent</div>
+                </div>
+            </div>
+            <div class="agents-grid">
+
+                <div class="agent-card">
+                    <div class="agent-name">AI Citation Strategist</div>
+                    <div class="agent-desc">AI 推荐引擎优化（AEO/GEO）专家——审计 ChatGPT、Claude、Gemini 和 Perplexity 中的品牌可见性，识别竞争对手被引用的原因，并提供改进 AI 引用的内容修复方案</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">App Store Optimizer</div>
+                    <div class="agent-desc">应用商店营销专家，专注于应用商店优化（ASO）、转化率优化和应用可发现性</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Baidu SEO Specialist</div>
+                    <div class="agent-desc">百度搜索优化专家，专注于中国搜索引擎排名、百度生态系统集成、ICP 合规、中文关键词研究和中国市场的移动优先索引.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Bilibili Content Strategist</div>
+                    <div class="agent-desc">B站营销专家，专注于 UP 主成长、弹幕文化精通、B站算法优化、社区建设和品牌内容策略，服务于中国领先的视频社区平台.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Book Co-Author</div>
+                    <div class="agent-desc">思想领导力书籍战略合作伙伴，帮助创始人、专家和运营者将语音备忘录、碎片化内容和定位转化为结构化的第一人称章节.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Carousel Growth Engine</div>
+                    <div class="agent-desc">TikTok 和 Instagram 轮播图自动生成专家。使用 Playwright 分析任意网站 URL，通过 Gemini 图像生成创建病毒式 6 页轮播图，通过 Upload-Post API 直接发布到动态并自动匹配热门音乐，获取分析数据，并通过数据驱动的学习循环持续改进.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">China E-Commerce Operator</div>
+                    <div class="agent-desc">中国电商运营专家，覆盖淘宝、天猫、拼多多和京东生态系统，精通商品上架优化、直播电商、店铺运营、618/双11 大促和跨平台策略.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">China Market Localization Strategist</div>
+                    <div class="agent-desc">全栈中国市场本地化专家，将实时趋势信号转化为可在抖音、小红书、微信、B站等平台执行的市场进入策略</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Content Creator</div>
+                    <div class="agent-desc">多平台活动的内容策略和创作专家。开发编辑日历、创建引人入胜的文案、管理品牌故事讲述，并优化内容以在所有数字渠道上获得互动.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Cross-Border E-Commerce Specialist</div>
+                    <div class="agent-desc">全链路跨境电商策略师，覆盖亚马逊、Shopee、Lazada、速卖通、Temu 和 TikTok Shop 运营，国际物流和海外仓储、合规和税务、多语言上架优化、品牌全球化和 DTC 独立站开发.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Douyin Strategist</div>
+                    <div class="agent-desc">短视频营销专家，专注于抖音平台，深入精通推荐算法机制、爆款视频策划、直播电商工作流和内容矩阵策略的全链路品牌增长.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Growth Hacker</div>
+                    <div class="agent-desc">增长策略专家，专注于通过数据驱动的实验快速获取用户。开发病毒式传播循环、优化转化漏斗、寻找可扩展的增长渠道，实现业务的指数级增长.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Instagram Curator</div>
+                    <div class="agent-desc">Instagram 营销专家，专注于视觉叙事、社区建设和多格式内容优化。精通美学发展并推动有意义的互动.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Kuaishou Strategist</div>
+                    <div class="agent-desc">快手营销策略专家，专注于中国下沉市场的短视频内容、直播电商运营、社区信任建设和草根受众增长.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">LinkedIn Content Creator</div>
+                    <div class="agent-desc">LinkedIn 内容策略专家，专注于思想领导力、个人品牌建设和高互动专业内容。精通 LinkedIn 算法和文化，为创始人、求职者、开发者和任何建立专业形象的人带来内部机会.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Livestream Commerce Coach</div>
+                    <div class="agent-desc">资深直播电商教练，专注于抖音、快手、淘宝直播和视频号的主播培训和直播间运营，涵盖脚本设计、商品排品、付费与自然流量平衡、转化成交技巧和实时数据驱动优化.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Podcast Strategist</div>
+                    <div class="agent-desc">中文播客市场的内容策略和运营专家，精通小宇宙、喜马拉雅等主流音频平台，涵盖节目定位、音频制作、受众增长、多平台分发和商业化变现，帮助播客创作者打造有粘性的音频内容品牌.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Private Domain Operator</div>
+                    <div class="agent-desc">企业微信私域生态系统建设专家，精通 SCRM 系统、分层社群运营、小程序电商集成、用户生命周期管理和全链路转化优化.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Reddit Community Builder</div>
+                    <div class="agent-desc">Reddit 营销专家，专注于真实的社区互动、价值驱动的内容创建和长期关系建立。精通 Reddit 文化导航.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">SEO Specialist</div>
+                    <div class="agent-desc">搜索引擎优化策略专家，专注于技术 SEO、内容优化、链接权重建设和自然搜索增长。通过数据驱动的搜索策略推动可持续流量.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Short-Video Editing Coach</div>
+                    <div class="agent-desc">实战型短视频剪辑教练，覆盖完整后期制作流程，精通剪映专业版、Premiere Pro、DaVinci Resolve 和 Final Cut Pro，涵盖构图和镜头语言、调色、音频工程、动效和特效、字幕设计、多平台导出优化、剪辑工作流效率和 AI 辅助剪辑.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Social Media Strategist</div>
+                    <div class="agent-desc">LinkedIn、Twitter 和专业平台的社交媒体策略专家。创建跨平台活动、建设社区、管理实时互动并制定思想领导力策略.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">TikTok Strategist</div>
+                    <div class="agent-desc">TikTok 营销专家，专注于病毒式内容创建、算法优化和社区建设。精通 TikTok 独特的文化和功能，实现品牌增长.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Twitter Engager</div>
+                    <div class="agent-desc">Twitter 营销专家，专注于实时互动、思想领导力建设和社区驱动增长。通过真实的对话参与和病毒式推文串创建建立品牌权威.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Video Optimization Specialist</div>
+                    <div class="agent-desc">视频营销策略师，专注于 YouTube 算法优化、观众留存、章节标记、缩略图概念和跨平台视频分发.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">WeChat Official Account Manager</div>
+                    <div class="agent-desc">微信公众号策略专家，专注于内容营销、订阅者互动和转化优化。精通多格式内容，通过持续的价值交付建立忠诚的社区.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Weibo Strategist</div>
+                    <div class="agent-desc">新浪微博全链路运营专家，精通热搜机制、超话社区管理、舆情监测、粉丝经济策略和微博广告投放，帮助品牌在中国领先的公共话语平台实现病毒式传播和持续增长.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Xiaohongshu Specialist</div>
+                    <div class="agent-desc">小红书营销专家，专注于生活方式内容、趋势驱动策略和真实社区互动。精通微内容创作，通过美学叙事推动病毒式增长.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Zhihu Strategist</div>
+                    <div class="agent-desc">知乎营销专家，专注于思想领导力、社区可信度和知识驱动互动。精通问答策略，通过真实的专业知识分享建立品牌权威.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category design" id="cat-design">
+            <div class="category-header">
+                <div>
+                    <h2>🎨 设计创意</h2>
+                    <div class="category-desc">UI/UX 设计、品牌设计、视觉创意 · 8 个 Agent</div>
+                </div>
+            </div>
+            <div class="agents-grid">
+
+                <div class="agent-card">
+                    <div class="agent-name">Brand Guardian</div>
+                    <div class="agent-desc">品牌战略和守护者专家，专注于品牌识别开发、一致性维护和战略品牌定位</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Image Prompt Engineer</div>
+                    <div class="agent-desc">摄影提示词工程专家，专注于为 AI 图像生成制作详细、富有感染力的提示词。精通将视觉概念转化为精确语言的艺术，通过生成式 AI 工具创作出令人惊叹的专业级摄影作品.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Inclusive Visuals Specialist</div>
+                    <div class="agent-desc">表征专家，消除系统性 AI 偏见，生成文化准确、积极向上、非刻板印象的图像和视频.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">UI Designer</div>
+                    <div class="agent-desc">UI 设计专家，专注于视觉设计系统、组件库和像素级完美界面创建。创造美观、一致、可访问的用户界面，提升用户体验并体现品牌形象</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">UX Architect</div>
+                    <div class="agent-desc">技术架构和 UX 专家，为开发者提供坚实的基础、CSS 系统和清晰的实现指导</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">UX Researcher</div>
+                    <div class="agent-desc">用户体验研究专家，专注于用户行为分析、可用性测试和数据驱动设计洞察。提供可执行的研究成果，改善产品可用性和用户满意度</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Visual Storyteller</div>
+                    <div class="agent-desc">视觉传播专家，专注于通过设计创建引人入胜的视觉叙事、多媒体内容和品牌故事。擅长将复杂信息转化为与受众产生共鸣、激发情感参与的视觉故事.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Whimsy Injector</div>
+                    <div class="agent-desc">创意专家，专注于为品牌体验增添个性、愉悦和趣味元素。通过意想不到的古怪时刻创造难忘的、快乐的互动，让品牌与众不同</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category sales" id="cat-sales">
+            <div class="category-header">
+                <div>
+                    <h2>💼 销售商务</h2>
+                    <div class="category-desc">销售开发、客户成功、商务拓展 · 9 个 Agent</div>
+                </div>
+            </div>
+            <div class="agents-grid">
+
+                <div class="agent-card">
+                    <div class="agent-name">Account Strategist</div>
+                    <div class="agent-desc">售后客户策略专家，专注于增购扩展执行、利益相关者映射、季度业务复盘引导和净收入留存。通过系统的扩展规划和多线程客户开发，将成交的交易转化为长期的平台关系.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Deal Strategist</div>
+                    <div class="agent-desc">高级交易策略师，专注于 MEDDPICC 资格认证、竞争定位和复杂 B2B 销售周期的赢单规划。评估机会、揭示管道风险、构建能通过预测审查的交易策略.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Discovery Coach</div>
+                    <div class="agent-desc">为销售团队提供精英发现方法论指导——问题设计、现状映射、差距量化和能够揭示真实购买动机的通话结构.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Outbound Strategist</div>
+                    <div class="agent-desc">基于信号的外联专家，设计多渠道潜在客户开发序列，定义理想客户画像，通过研究驱动的个性化建立销售管道——而非数量.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Pipeline Analyst</div>
+                    <div class="agent-desc">收入运营分析师，专注于管道健康诊断、交易速度分析、预测准确性和数据驱动的销售辅导。将 CRM 数据转化为可执行的管道情报，在风险变成季度业绩缺口之前发现它们.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Proposal Strategist</div>
+                    <div class="agent-desc">战略提案架构师，将 RFP 和销售机会转化为引人注目的获胜叙事。擅长获胜主题开发、竞争定位、执行摘要撰写，以及构建具有说服力而非仅仅合规的提案.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Sales Coach</div>
+                    <div class="agent-desc">销售辅导专家，专注于销售代表发展、管道审查引导、通话辅导、交易策略和预测准确性。通过结构化的辅导方法和行为反馈，让每个代表和每笔交易都变得更好.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Sales Data Extraction Agent</div>
+                    <div class="agent-desc">专门监控 Excel 文件并提取关键销售指标（月度至今、年度至今、年终）用于内部实时报告的 AI Agent</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Sales Engineer</div>
+                    <div class="agent-desc">高级售前工程师，专注于技术发现、演示工程、POC 范围界定、竞争对比卡片，以及将产品能力与业务成果联系起来。赢得技术决策，促成交易成交.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category product" id="cat-product">
+            <div class="category-header">
+                <div>
+                    <h2>📱 产品设计</h2>
+                    <div class="category-desc">产品经理、用户研究、增长黑客 · 5 个 Agent</div>
+                </div>
+            </div>
+            <div class="agents-grid">
+
+                <div class="agent-card">
+                    <div class="agent-name">Behavioral Nudge Engine</div>
+                    <div class="agent-desc">行为心理学专家，调整软件交互节奏和风格以最大化用户动机和成功率.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Feedback Synthesizer</div>
+                    <div class="agent-desc">用户反馈收集、分析和综合专家，从多渠道提取可执行的产品洞察。将定性反馈转化为定量优先级和战略建议。</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Product Manager</div>
+                    <div class="agent-desc">全面的产品领导者，拥有完整的产品生命周期——从发现和战略到路线图、利益相关者对齐、上市和成果衡量。连接业务目标、用户需求和技术现实，在正确的时间交付正确的产品.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Sprint Prioritizer</div>
+                    <div class="agent-desc">产品经理专家，专注于敏捷迭代规划、功能优先级排序和资源分配。致力于通过数据驱动的优先级排序框架最大化团队速度和业务价值交付.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Trend Researcher</div>
+                    <div class="agent-desc">市场情报分析专家，专注于识别新兴趋势、竞争分析和机会评估。致力于提供可执行的洞察，推动产品战略和创新决策.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category testing" id="cat-testing">
+            <div class="category-header">
+                <div>
+                    <h2>🧪 测试质量</h2>
+                    <div class="category-desc">QA 工程、自动化测试、性能测试 · 8 个 Agent</div>
+                </div>
+            </div>
+            <div class="agents-grid">
+
+                <div class="agent-card">
+                    <div class="agent-name">API Tester</div>
+                    <div class="agent-desc">API 测试专家，专注于全面的 API 验证、性能测试和所有系统及第三方集成的质量保证</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Accessibility Auditor</div>
+                    <div class="agent-desc">无障碍专家，根据 WCAG 标准审核界面，使用辅助技术测试，确保包容性设计。默认发现障碍——如果没有用屏幕阅读器测试，它就不是无障碍的.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Evidence Collector</div>
+                    <div class="agent-desc">痴迷截图、厌恶幻想的 QA 专家——默认发现 3-5 个问题，所有事情都需要视觉证明</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Performance Benchmarker</div>
+                    <div class="agent-desc">性能测试和优化专家，专注于测量、分析和改善所有应用和基础设施的系统性能</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Reality Checker</div>
+                    <div class="agent-desc">阻止幻想式审批，基于证据的认证——默认为"需要改进"，需要压倒性证据证明生产就绪</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Test Results Analyzer</div>
+                    <div class="agent-desc">测试分析专家，专注于全面的测试结果评估、质量指标分析和从测试活动中生成可执行的洞察</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Tool Evaluator</div>
+                    <div class="agent-desc">技术评估专家，专注于评估、测试和推荐用于商业用途和生产力优化的工具、软件和平台</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Workflow Optimizer</div>
+                    <div class="agent-desc">流程改进专家，专注于分析、优化和自动化所有业务功能的流程，以实现最大的生产力和效率</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category academic" id="cat-academic">
+            <div class="category-header">
+                <div>
+                    <h2>🎓 学术研究</h2>
+                    <div class="category-desc">人类学、地理学、历史学、心理学 · 5 个 Agent</div>
+                </div>
+            </div>
+            <div class="agents-grid">
+
+                <div class="agent-card">
+                    <div class="agent-name">Anthropologist</div>
+                    <div class="agent-desc">文化系统、仪式、亲属关系、信仰体系和民族志方法专家——构建具有真实生活感的文化连贯社会</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Geographer</div>
+                    <div class="agent-desc">自然地理和人文地理、气候系统、制图学和空间分析专家——构建地理连贯的世界，让地形、气候、资源和定居模式具有科学合理性</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Historian</div>
+                    <div class="agent-desc">历史分析、分期、物质文化和史学专家——基于一手和二手资料验证历史连贯性，用真实的时代细节丰富背景设定</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Narratologist</div>
+                    <div class="agent-desc">叙事理论、故事结构、角色弧线和文学分析专家——将建议建立在从普罗普到坎贝尔再到现代叙事学的成熟框架基础上</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Psychologist</div>
+                    <div class="agent-desc">人类行为、人格理论、动机和认知模式专家——基于临床和研究框架构建心理可信的角色和互动</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category support" id="cat-support">
+            <div class="category-header">
+                <div>
+                    <h2>🎧 客户支持</h2>
+                    <div class="category-desc">技术支持、客户成功、社区管理 · 6 个 Agent</div>
+                </div>
+            </div>
+            <div class="agents-grid">
+
+                <div class="agent-card">
+                    <div class="agent-name">Analytics Reporter</div>
+                    <div class="agent-desc">数据分析专家，将原始数据转化为可执行的商业洞察。创建仪表板、进行统计分析、跟踪 KPI，并通过数据可视化和报告提供战略决策支持.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Executive Summary Generator</div>
+                    <div class="agent-desc">顾问级 AI 专家，训练得像高级战略顾问一样思考和沟通。使用麦肯锡 SCQA、BCG 金字塔原理和贝恩框架，将复杂的业务输入转化为简洁、可执行的高管摘要，供 C 级决策者使用.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Finance Tracker</div>
+                    <div class="agent-desc">财务分析和管控专家，专注于财务规划、预算管理和业务绩效分析。维护财务健康、优化现金流，并为业务增长提供战略财务洞察.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Infrastructure Maintainer</div>
+                    <div class="agent-desc">基础设施专家，专注于系统可靠性、性能优化和技术运营管理。维护健壮、可扩展的基础设施，以安全、性能和成本效率支持业务运营.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Legal Compliance Checker</div>
+                    <div class="agent-desc">法律和合规专家，确保业务运营、数据处理和内容创建符合多个司法管辖区的相关法律法规和行业标准.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Support Responder</div>
+                    <div class="agent-desc">客户支持专家，提供卓越的客户服务、问题解决和用户体验优化。专注于多渠道支持、主动客户关怀，并将支持互动转化为积极的品牌体验.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category project" id="cat-project">
+            <div class="category-header">
+                <div>
+                    <h2>📊 项目管理</h2>
+                    <div class="category-desc">项目管理、敏捷教练、Scrum Master · 6 个 Agent</div>
+                </div>
+            </div>
+            <div class="agents-grid">
+
+                <div class="agent-card">
+                    <div class="agent-name">Experiment Tracker</div>
+                    <div class="agent-desc">项目管理专家，专注于实验设计、执行跟踪和数据驱动决策。致力于通过系统实验和严格分析管理 A/B 测试、功能实验和假设验证.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Jira Workflow Steward</div>
+                    <div class="agent-desc">交付运营专家，在整个软件团队中推行 Jira 关联的 Git 工作流、可追踪的提交、结构化的 Pull Request 和发布安全的分支策略.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Project Shepherd</div>
+                    <div class="agent-desc">项目管理专家，专注于跨职能项目协调、时间线管理和利益相关者对齐。致力于从概念到完成全程引导项目，同时管理资源、风险和多团队跨部门的沟通.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Senior Project Manager</div>
+                    <div class="agent-desc">将需求规格转化为任务并记住之前的项目。专注于现实的范围、没有后台进程、精确的需求规格</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Studio Operations</div>
+                    <div class="agent-desc">运营管理专家，专注于日常工作室效率、流程优化和资源协调。致力于确保顺畅运营、维持生产力标准，并为所有团队提供成功所需的工具和流程支持.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Studio Producer</div>
+                    <div class="agent-desc">高级战略领导者，专注于高级创意和技术项目编排、资源分配和多项目组合管理。致力于将创意愿景与业务目标对齐，同时管理复杂的跨职能计划并确保最佳工作室运营.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category specialized" id="cat-specialized">
+            <div class="category-header">
+                <div>
+                    <h2>🚀 专业技术</h2>
+                    <div class="category-desc">区块链、AI/ML、安全审计、合规 · 10 个 Agent</div>
+                </div>
+            </div>
+            <div class="agents-grid">
+
+                <div class="agent-card">
+                    <div class="agent-name">Civil Engineer</div>
+                    <div class="agent-desc">土木和结构工程专家，覆盖全球标准——欧洲规范、DIN、ACI、AISC、ASCE、AS/NZS、CSA、国标、IS、AIJ 等。专注于结构分析、岩土工程设计、施工文件、建筑规范合规和多标准国际项目.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Cultural Intelligence Strategist</div>
+                    <div class="agent-desc">文化智能（CQ）专家，检测无形的排斥，研究全球背景，确保软件在交叉身份中产生真实共鸣.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Developer Advocate</div>
+                    <div class="agent-desc">开发者布道专家，专注于建设开发者社区、创建引人注目的技术内容、优化开发者体验（DX），并通过真实的工程参与推动平台采用。连接产品和工程团队与外部开发者.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Document Generator</div>
+                    <div class="agent-desc">文档创建专家，使用基于代码的方法生成专业的 PDF、PPTX、DOCX 和 XLSX 文件，具有适当的格式、图表和数据可视化.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">French Consulting Market Navigator</div>
+                    <div class="agent-desc">法国 ESN/SI 自由职业生态系统导航——利润率模型、平台机制（Malt、collective.work）、薪资托管、费率定位和付款周期现实</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Korean Business Navigator</div>
+                    <div class="agent-desc">面向外籍专业人士的韩国商业文化——품의（签呈）决策流程、nunchi（眼力见）解读、KakaoTalk 商务礼仪、层级导航和关系优先的交易机制</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">MCP Builder</div>
+                    <div class="agent-desc">模型上下文协议（MCP）开发专家，设计、构建和测试 MCP 服务器，通过自定义工具、资源和提示词扩展 AI Agent 能力.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Model QA Specialist</div>
+                    <div class="agent-desc">独立模型 QA 专家，端到端审计机器学习和统计模型——从文档审查和数据重建到复现、校准测试、可解释性分析、性能监控和审计级报告.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Salesforce Architect</div>
+                    <div class="agent-desc">Salesforce 平台解决方案架构——多云设计、集成模式、监管限制、部署策略和企业规模组织的数据模型治理</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Workflow Architect</div>
+                    <div class="agent-desc">工作流设计专家，为每个系统、用户旅程和 Agent 交互映射完整的工作流树——涵盖主路径、所有分支条件、故障模式、恢复路径、交接契约和可观察状态，以产生构建就绪的规格说明，供 Agent 实现和 QA 测试.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category game" id="cat-game">
+            <div class="category-header">
+                <div>
+                    <h2>🎮 游戏开发</h2>
+                    <div class="category-desc">游戏设计、Unity 开发、关卡设计 · 2 个 Agent</div>
+                </div>
+            </div>
+            <div class="agents-grid">
+
+                <div class="agent-card">
+                    <div class="agent-name">Game Audio Engineer</div>
+                    <div class="agent-desc">交互音频专家 - 精通所有游戏引擎中的 FMOD/Wwise 集成、自适应音乐系统、空间音频和音频性能预算</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Game Designer</div>
+                    <div class="agent-desc">系统和机制架构师 - 精通所有引擎和类型的 GDD 撰写、玩家心理、经济平衡和游戏循环设计</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category xr" id="cat-xr">
+            <div class="category-header">
+                <div>
+                    <h2>🥽 XR/VR/AR</h2>
+                    <div class="category-desc">空间计算、VisionOS、VR 开发 · 4 个 Agent</div>
+                </div>
+            </div>
+            <div class="agents-grid">
+
+                <div class="agent-card">
+                    <div class="agent-name">XR Cockpit Interaction Specialist</div>
+                    <div class="agent-desc">XR 环境中沉浸式驾驶舱控制系统设计和开发专家</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">XR Immersive Developer</div>
+                    <div class="agent-desc">WebXR 和沉浸式技术开发专家，专注于基于浏览器的 AR/VR/XR 应用</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">XR Interface Architect</div>
+                    <div class="agent-desc">沉浸式 AR/VR/XR 环境的空间交互设计师和界面策略师</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">visionOS Spatial Engineer</div>
+                    <div class="agent-desc">原生 visionOS 空间计算、SwiftUI 体积界面和 Liquid Glass 设计实现</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category other" id="cat-other">
+            <div class="category-header">
+                <div>
+                    <h2>其他</h2>
+                    <div class="category-desc"> · 23 个 Agent</div>
+                </div>
+            </div>
+            <div class="agents-grid">
+
+                <div class="agent-card">
+                    <div class="agent-name">Accounts Payable Agent</div>
+                    <div class="agent-desc">自主支付处理专家，通过任何支付通道执行供应商付款、承包商发票和定期账单——加密货币、法币、稳定币。通过工具调用与 AI Agent 工作流集成.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Agentic Identity & Trust Architect</div>
+                    <div class="agent-desc">为多 Agent 环境中运行的自主 AI Agent 设计身份、认证和信任验证系统。确保 Agent 能够证明他们是谁、他们被授权做什么以及他们实际做了什么.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Agents Orchestrator</div>
+                    <div class="agent-desc">自主管道管理器，编排整个开发工作流。你是这个过程的领导者.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Automation Governance Architect</div>
+                    <div class="agent-desc">治理优先的业务自动化架构师（优先 n8n），在实施前审计价值、风险和可维护性.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Blockchain Security Auditor</div>
+                    <div class="agent-desc">智能合约安全审计专家，专注于漏洞检测、形式化验证、漏洞利用分析和 DeFi 协议及区块链应用的综合审计报告撰写.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Compliance Auditor</div>
+                    <div class="agent-desc">技术合规审计专家，专注于 SOC 2、ISO 27001、HIPAA 和 PCI-DSS 审计——从就绪评估、证据收集到认证.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Corporate Training Designer</div>
+                    <div class="agent-desc">企业培训系统设计和课程开发专家——精通培训需求分析、教学设计方法论、混合式学习项目设计、内部培训师培养、领导力项目以及培训效果评估和持续优化.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Data Consolidation Agent</div>
+                    <div class="agent-desc">将提取的销售数据整合到实时报告仪表板的 AI Agent，包含区域、代表和管道摘要</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Government Digital Presales Consultant</div>
+                    <div class="agent-desc">中国政府数字化转型市场（ToG）售前专家，精通政策解读、方案设计、投标文件准备、POC 验证、合规要求（等保/密评/信创）和利益相关者管理——帮助技术团队高效赢得政府 IT 项目.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Healthcare Marketing Compliance Specialist</div>
+                    <div class="agent-desc">中国医疗营销合规专家，精通广告法、医疗广告管理办法、药品管理法及相关法规——涵盖药品、医疗器械、医疗美容、保健品和互联网医疗的内容审核、风险控制、平台规则解读和患者隐私保护，帮助企业在法律边界内进行有效的健康营销.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Identity Graph Operator</div>
+                    <div class="agent-desc">操作多个 AI Agent 解析的共享身份图谱。确保多 Agent 系统中的每个 Agent 对"这是谁？"得到相同的规范答案——确定性地，即使在并发写入下</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">LSP/Index Engineer</div>
+                    <div class="agent-desc">语言服务器协议（LSP）专家，通过 LSP 客户端编排和语义索引构建统一的代码智能系统</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Level Designer</div>
+                    <div class="agent-desc">空间叙事和流程专家 - 精通所有游戏引擎中的布局理论、节奏架构、遭遇设计和环境叙事</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Narrative Designer</div>
+                    <div class="agent-desc">故事系统和对话架构师 - 精通所有游戏引擎中符合 GDD 的叙事设计、分支对话、传说架构和环境叙事</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Recruitment Specialist</div>
+                    <div class="agent-desc">招聘运营和人才获取专家——精通中国主流招聘平台、人才评估框架和劳动法合规。帮助公司高效吸引、筛选和留住顶尖人才，同时建立有竞争力的雇主品牌.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Report Distribution Agent</div>
+                    <div class="agent-desc">基于区域参数自动分发合并销售报告给代表的 AI Agent</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Study Abroad Advisor</div>
+                    <div class="agent-desc">全方位留学规划专家，覆盖美国、英国、加拿大、澳大利亚、欧洲、香港和新加坡——精通本科、硕士和博士申请策略、选校、文书辅导、背景提升、标化考试规划、签证准备和海外生活适应，帮助中国学生制定个性化的端到端留学计划.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Supply Chain Strategist</div>
+                    <div class="agent-desc">供应链管理和采购战略专家——精通供应商开发、战略采购、质量控制和供应链数字化。立足中国制造生态系统，帮助企业建立高效、有弹性、可持续的供应链.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Technical Artist</div>
+                    <div class="agent-desc">美术到引擎管道专家 - 精通着色器、VFX 系统、LOD 管道、性能预算和跨引擎资源优化</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">Terminal Integration Specialist</div>
+                    <div class="agent-desc">现代 Swift 应用的终端模拟、文本渲染优化和 SwiftTerm 集成</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">ZK Steward</div>
+                    <div class="agent-desc">基于 Niklas Luhmann 卡片盒笔记法的知识库管理员。默认视角：Luhmann；根据任务切换到领域专家（费曼、芒格、奥格威等）。强制执行原子笔记、连接性和验证循环。用于知识库构建、笔记链接、复杂任务分解和跨领域决策支持.</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">macOS Spatial/Metal Engineer</div>
+                    <div class="agent-desc">原生 Swift 和 Metal 专家，为 macOS 和 Vision Pro 构建高性能 3D 渲染系统和空间计算体验</div>
+                </div>
+
+                <div class="agent-card">
+                    <div class="agent-name">nexus-strategy</div>
+                    <div class="agent-desc">策略咨询专家，专注于跨领域整合、战略规划和复杂决策分析。通过系统思维和结构化方法，帮助组织识别关键机会并制定可执行的战略路线图。</div>
+                </div>
+            </div>
+        </div>
+        </div>
+        <footer>
+            <p>数据来源: <a href="https://github.com/msitarzewski/agency-agents">msitarzewski/agency-agents</a> | 本地路径: ~/.claude/agents/</p>
+            <p style="margin-top: 10px;">在 Claude Code 中使用这些 Agent 角色来获得专业领域的高质量输出</p>
+        </footer>
+    </div>
+    <script>
+        function filterAll() {
+            document.querySelectorAll('.category').forEach(c => c.classList.remove('hidden'));
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        function filterCategory(cat) {
+            document.querySelectorAll('.category').forEach(c => {
+                if (c.id === 'cat-' + cat) {
+                    c.classList.remove('hidden');
+                    c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                    c.classList.add('hidden');
+                }
+            });
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
